@@ -1,0 +1,43 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.egg-info/
+.eggs/
+build/
+dist/
+
+# Environments
+.env
+.env.*
+*.env
+scraper/.env
+backend/.env
+frontend/.env.local
+
+# Local databases / data
+*.sqlite
+*.db
+*.db-journal
+scraper/data/
+weee_products.db
+
+# Selenium / debug artifacts
+*.log
+debug_*.html
+
+# Node/Frontend
+node_modules/
+.next/
+.next-cache/
+yarn.lock
+package-lock.json
+
+# macOS
+.DS_Store
+
+# IDE/Editor
+.vscode/
+.idea/
+*.swp

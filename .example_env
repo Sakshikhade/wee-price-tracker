@@ -1,0 +1,42 @@
+# ==============================================
+# Shared / Root environment template
+# ==============================================
+AWS_REGION=us-east-1
+WEEE_BASE_URL=https://www.sayweee.com/en
+SQLITE_DB_PATH=./scraper/data/weee_debug.db
+HEADLESS=true
+
+# ==============================================
+# Scraper-specific
+# ==============================================
+AWS_ACCESS_KEY_ID=replace-me
+AWS_SECRET_ACCESS_KEY=replace-me
+DDB_PRODUCTS_TABLE=weee_products
+DDB_HISTORY_TABLE=weee_price_history
+PRODUCTS_TO_SCRAPE=
+
+# ==============================================
+# Backend (Lambda / API) env
+# ==============================================
+PRODUCTS_TABLE=weee_products
+HISTORY_TABLE=weee_price_history
+ALERTS_TABLE=weee_price_alerts
+PRICE_ALERT_EVENTS_TOPIC_ARN=arn:aws:sns:us-east-1:123456789012:price-alert-events
+FIREBASE_PROJECT_ID=your-firebase-project
+FIREBASE_ISSUER=https://securetoken.google.com/your-firebase-project
+FIREBASE_AUDIENCE=your-firebase-project
+
+# ==============================================
+# Frontend (Next.js) env
+# ==============================================
+NEXT_PUBLIC_API_BASE_URL=https://your-api-id.execute-api.us-east-1.amazonaws.com/prod
+NEXT_PUBLIC_FIREBASE_API_KEY=replace-me
+NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=your-project.firebaseapp.com
+NEXT_PUBLIC_FIREBASE_PROJECT_ID=your-project
+NEXT_PUBLIC_FIREBASE_APP_ID=replace-me
+
+# ==============================================
+# Infra / CDK deployment helpers
+# ==============================================
+CDK_DEFAULT_ACCOUNT=123456789012
+CDK_DEFAULT_REGION=us-east-1
