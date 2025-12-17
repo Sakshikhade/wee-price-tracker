@@ -13,6 +13,12 @@ from selenium.webdriver.common.by import By
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.ui import WebDriverWait
 
+SELLER_PATTERNS = [
+    re.compile(r"The products sold by\s+([A-Za-z0-9 '&-]+)", re.IGNORECASE),
+    re.compile(r"\bsold by\s+([A-Za-z0-9 '&-]+)", re.IGNORECASE),
+    re.compile(r"Ships from\s+([A-Za-z0-9 '&-]+)", re.IGNORECASE),
+]
+
 
 def split_name_and_size(title: str) -> Tuple[str, str]:
     """Split a product title into a base name and separate size text."""
@@ -25,6 +31,22 @@ def split_name_and_size(title: str) -> Tuple[str, str]:
         base = title.strip()
         size = ""
     return base, size
+
+
+def extract_seller_name_from_html(html: str) -> str | None:
+    """Best-effort extraction of seller name from a Weee product page."""
+    soup = BeautifulSoup(html, "html.parser")
+    text = soup.get_text(" ", strip=True)
+
+    for pattern in SELLER_PATTERNS:
+        match = pattern.search(text)
+        if match:
+            seller = match.group(1).strip()
+            for trailing in ("are", "is"):
+                if seller.lower().endswith(f" {trailing}"):
+                    seller = seller[: -len(trailing) - 1]
+            return seller
+    return None
 
 
 class ProductParser:
@@ -144,6 +166,7 @@ class ProductParser:
                 price_text = price_match.group(0) if price_match else "Not available"
 
             base_name, size = split_name_and_size(title)
+            seller_name = extract_seller_name_from_html(anchor.prettify())
 
             product_infos.append(
                 {
@@ -153,6 +176,7 @@ class ProductParser:
                     "size": size,
                     "raw_title": title,
                     "price": price_text,
+                    "seller": seller_name or "",
                     "reviews": [],
                 }
             )
