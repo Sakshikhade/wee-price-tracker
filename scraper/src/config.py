@@ -7,6 +7,19 @@ from typing import List
 
 from products_list import DEFAULT_PRODUCTS
 
+DEFAULT_ZIPCODES = [
+    "85282",
+    "94588",
+    "94134",
+    "94134",
+    "95050",
+    "90012",
+    "91748",
+    "10001",
+    "07306",
+    "77036",
+]
+
 
 def _parse_list(value: str | None) -> List[str]:
     if not value:
@@ -28,12 +41,18 @@ class Settings:
     products_to_scrape: List[str] = field(
         default_factory=lambda: _parse_list(os.getenv("PRODUCTS_TO_SCRAPE"))
     )
+    zip_codes: List[str] = field(
+        default_factory=lambda: _parse_list(os.getenv("WEEE_ZIPCODES"))
+    )
     aws_region: str = os.getenv("AWS_REGION", "us-east-1")
     ddb_products_table: str | None = os.getenv("DDB_PRODUCTS_TABLE")
     ddb_history_table: str | None = os.getenv("DDB_HISTORY_TABLE")
 
     def get_products(self) -> List[str]:
         return self.products_to_scrape or DEFAULT_PRODUCTS
+
+    def get_zip_codes(self) -> List[str]:
+        return self.zip_codes or DEFAULT_ZIPCODES
 
 
 settings = Settings()

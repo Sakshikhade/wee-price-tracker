@@ -24,10 +24,11 @@ def setup_database(db_path: str) -> None:
             search_term TEXT NOT NULL,
             name TEXT NOT NULL,
             size TEXT NOT NULL DEFAULT '',
+            zip_code TEXT NOT NULL DEFAULT '',
             current_price TEXT,
             url TEXT NOT NULL,
             last_checked TIMESTAMP,
-            UNIQUE(name, size)
+            UNIQUE(name, size, zip_code)
         )
         """
     )
@@ -50,6 +51,7 @@ def setup_database(db_path: str) -> None:
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             product_id INTEGER NOT NULL,
             size TEXT NOT NULL DEFAULT '',
+            zip_code TEXT NOT NULL DEFAULT '',
             price TEXT NOT NULL,
             scraped_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
             FOREIGN KEY (product_id) REFERENCES products (id)
@@ -70,19 +72,21 @@ def process_scraped_data(product_info: Dict[str, str], db_path: str) -> None:
     current_time = datetime.now()
     product_name = product_info["name"]
     product_size = product_info.get("size", "") or ""
+    zip_code = product_info.get("zip_code", "") or ""
     product_url = product_info["url"]
     new_price = product_info["price"]
 
     cursor.execute(
-        "SELECT id, current_price FROM products WHERE name = ? AND size = ?",
-        (product_name, product_size),
+        "SELECT id, current_price FROM products WHERE name = ? AND size = ? AND zip_code = ?",
+        (product_name, product_size, zip_code),
     )
     result = cursor.fetchone()
 
     if result:
         product_id, old_price = result
         size_display = f" ({product_size})" if product_size else ""
-        # print(f"  > '{product_name}'{size_display} already exists in DB.")
+        zip_display = f" [{zip_code}]" if zip_code else ""
+        # print(f"  > '{product_name}'{size_display}{zip_display} already exists in DB.")
         if new_price != old_price:
             print(f"    - PRICE CHANGE DETECTED! Old: {old_price}, New: {new_price}")
             try:
@@ -100,8 +104,11 @@ def process_scraped_data(product_info: Dict[str, str], db_path: str) -> None:
                 (new_price, current_time, product_url, product_id),
             )
             cursor.execute(
-                "INSERT INTO price_history (product_id, size, price, scraped_at) VALUES (?, ?, ?, ?)",
-                (product_id, product_size, new_price, current_time),
+                """
+                INSERT INTO price_history (product_id, size, zip_code, price, scraped_at)
+                VALUES (?, ?, ?, ?, ?)
+                """,
+                (product_id, product_size, zip_code, new_price, current_time),
             )
         else:
             # print("    - Price is unchanged.")
@@ -110,16 +117,18 @@ def process_scraped_data(product_info: Dict[str, str], db_path: str) -> None:
                 (current_time, product_url, product_id),
             )
     else:
-        # print(f"  > New product found: '{product_name}'{f' ({product_size})' if product_size else ''}. Saving to DB.")
+        zip_display = f" [{zip_code}]" if zip_code else ""
+        # print(f"  > New product found: '{product_name}'{f' ({product_size})' if product_size else ''}{zip_display}. Saving to DB.")
         cursor.execute(
             """
-            INSERT INTO products (search_term, name, size, current_price, url, last_checked)
-            VALUES (?, ?, ?, ?, ?, ?)
+            INSERT INTO products (search_term, name, size, zip_code, current_price, url, last_checked)
+            VALUES (?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 product_info["search_term"],
                 product_name,
                 product_size,
+                zip_code,
                 new_price,
                 product_url,
                 current_time,
@@ -128,8 +137,11 @@ def process_scraped_data(product_info: Dict[str, str], db_path: str) -> None:
         product_id = cursor.lastrowid
 
         cursor.execute(
-            "INSERT INTO price_history (product_id, size, price, scraped_at) VALUES (?, ?, ?, ?)",
-            (product_id, product_size, new_price, current_time),
+            """
+            INSERT INTO price_history (product_id, size, zip_code, price, scraped_at)
+            VALUES (?, ?, ?, ?, ?)
+            """,
+            (product_id, product_size, zip_code, new_price, current_time),
         )
 
         if product_info.get("reviews"):

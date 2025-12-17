@@ -39,6 +39,7 @@ def save_products_ddb(products: Iterable[Dict[str, str]]) -> None:
                     "product_id": product["url"],
                     "product_name": product["name"],
                     "product_size": product.get("size", ""),
+                    "zip_code": product.get("zip_code", ""),
                     "url": product["url"],
                     "current_price": product["price"],
                     "last_seen_at": datetime.utcnow().isoformat(),
@@ -62,6 +63,7 @@ def save_prices_ddb(products: Iterable[Dict[str, str]]) -> None:
                     "timestamp": timestamp,
                     "product_name": product["name"],
                     "product_size": product.get("size", ""),
+                    "zip_code": product.get("zip_code", ""),
                     "current_price": product["price"],
                     "url": product["url"],
                 }
