@@ -176,7 +176,7 @@ class ProductParser:
                     "size": size,
                     "raw_title": title,
                     "price": price_text,
-                    "seller": seller_name or "",
+                    "seller": seller_name or "Snap Store",
                     "reviews": [],
                 }
             )

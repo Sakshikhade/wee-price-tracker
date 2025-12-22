@@ -44,7 +44,7 @@ class Settings:
     zip_codes: List[str] = field(
         default_factory=lambda: _parse_list(os.getenv("WEEE_ZIPCODES"))
     )
-    aws_region: str = os.getenv("AWS_REGION", "us-east-1")
+    aws_region: str = os.getenv("AWS_REGION", "us-west-2")
     ddb_products_table: str | None = os.getenv("DDB_PRODUCTS_TABLE")
     ddb_history_table: str | None = os.getenv("DDB_HISTORY_TABLE")
 

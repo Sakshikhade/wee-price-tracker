@@ -2,7 +2,7 @@
   "name": "infra",
   "version": "0.1.0",
   "bin": {
-    "infra": "bin/infra.js"
+    "weee-tracker": "bin/weee-tracker.js"
   },
   "scripts": {
     "build": "tsc",
@@ -20,7 +20,6 @@
     "typescript": "~5.9.3"
   },
   "dependencies": {
-    "@aws-cdk/aws-lambda-python-alpha": "^2.232.2-alpha.0",
     "aws-cdk-lib": "^2.232.2",
     "constructs": "^10.3.0"
   }
