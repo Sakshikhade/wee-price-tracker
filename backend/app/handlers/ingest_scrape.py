@@ -47,17 +47,17 @@ def handler(event, _context):
     if not isinstance(items, list):
         return _response(400, {"error": "items must be a list"})
 
-    ingested = 0
+    valid_items: List[Dict[str, Any]] = []
     for item in items:
         if not isinstance(item, dict):
             return _response(400, {"error": "Each item must be an object"})
         missing = _validate_item(item)
         if missing:
             return _response(400, {"error": f"Missing fields: {', '.join(missing)}"})
+        valid_items.append(item)
 
-        dynamo.upsert_product(item)
-        dynamo.add_price_point(item)
-        ingested += 1
+    if valid_items:
+        dynamo.upsert_products(valid_items)
+        dynamo.add_price_points(valid_items)
 
-    return _response(200, {"status": "ok", "ingested": ingested})
-
+    return _response(200, {"status": "ok", "ingested": len(valid_items)})

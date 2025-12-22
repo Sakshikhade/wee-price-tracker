@@ -5,7 +5,7 @@ from __future__ import annotations
 import os
 from datetime import datetime
 from decimal import Decimal
-from typing import Any, Dict, List, Tuple
+from typing import Any, Dict, Iterable, List, Tuple
 
 import boto3
 from boto3.dynamodb.conditions import Key
@@ -47,14 +47,12 @@ def _decimal_to_native(value: Any) -> Any:
     return value
 
 
-def upsert_product(item: Dict[str, Any]) -> None:
-    """Persist the PRODUCT snapshot."""
+def _build_product_item(item: Dict[str, Any]) -> Dict[str, Any]:
     product_key = make_product_key(
         item["name"], item["size"], item["seller"], item["zip_code"]
     )
     search_zip = make_search_zip(item["search_term"], item["zip_code"])
     now = item.get("last_checked") or item.get("scraped_at") or datetime.utcnow().isoformat()
-
     dynamo_item = {
         "PK": product_key,
         "SK": "PRODUCT",
@@ -71,18 +69,14 @@ def upsert_product(item: Dict[str, Any]) -> None:
         "search_zip": search_zip,  # GSI1_SearchZip partition key.
         "name_norm": item["name"].lower(),  # Used as GSI1_SearchZip sort key.
     }
-    # Remove None attributes so they do not get persisted.
-    dynamo_item = {k: v for k, v in dynamo_item.items() if v is not None}
-    _table.put_item(Item=dynamo_item)
+    return {k: v for k, v in dynamo_item.items() if v is not None}
 
 
-def add_price_point(item: Dict[str, Any]) -> None:
-    """Append a PRICE history row for a product."""
+def _build_price_item(item: Dict[str, Any]) -> Dict[str, Any]:
     product_key = make_product_key(
         item["name"], item["size"], item["seller"], item["zip_code"]
     )
     scraped_at = item["scraped_at"]
-
     price_item = {
         "PK": product_key,
         "SK": f"PRICE#{scraped_at}",  # Sortable SK keeps history ordered by timestamp.
@@ -95,8 +89,37 @@ def add_price_point(item: Dict[str, Any]) -> None:
         "seller": item["seller"],
         "zip_code": item["zip_code"],
     }
-    price_item = {k: v for k, v in price_item.items() if v is not None}
-    _table.put_item(Item=price_item)
+    return {k: v for k, v in price_item.items() if v is not None}
+
+
+def upsert_products(items: Iterable[Dict[str, Any]]) -> None:
+    """Persist PRODUCT snapshots in batches to reduce request overhead."""
+    items = list(items)
+    if not items:
+        return
+    with _table.batch_writer() as batch:
+        for item in items:
+            batch.put_item(Item=_build_product_item(item))
+
+
+def add_price_points(items: Iterable[Dict[str, Any]]) -> None:
+    """Append PRICE history rows in batches."""
+    items = list(items)
+    if not items:
+        return
+    with _table.batch_writer() as batch:
+        for item in items:
+            batch.put_item(Item=_build_price_item(item))
+
+
+def upsert_product(item: Dict[str, Any]) -> None:
+    """Backward-compatible single upsert."""
+    upsert_products([item])
+
+
+def add_price_point(item: Dict[str, Any]) -> None:
+    """Backward-compatible single price append."""
+    add_price_points([item])
 
 
 def query_products_by_search_zip(search_term: str, zip_code: str) -> List[Dict[str, Any]]:

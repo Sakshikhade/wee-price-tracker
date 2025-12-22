@@ -21,6 +21,7 @@ frontend/.env.local
 *.db
 *.db-journal
 scraper/data/
+scraper/ingest_backups/*
 weee_products.db
 
 # Selenium / debug artifacts

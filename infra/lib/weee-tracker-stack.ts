@@ -3,6 +3,7 @@ import {
   Stack,
   StackProps,
   RemovalPolicy,
+  Duration,
   aws_dynamodb as dynamodb,
   aws_lambda as lambda,
   CfnOutput,
@@ -43,6 +44,7 @@ export class WeeeTrackerStack extends Stack {
       code: backendCode,
       environment: lambdaEnv,
       description: 'Accept scraped product payloads and persist to DynamoDB',
+      timeout: Duration.seconds(15),
     });
 
     const getProductsFunction = new lambda.Function(this, 'GetProductsFunction', {
@@ -51,6 +53,7 @@ export class WeeeTrackerStack extends Stack {
       code: backendCode,
       environment: lambdaEnv,
       description: 'List products for a search term + zip code',
+      timeout: Duration.seconds(7),
     });
 
     const getProductHistoryFunction = new lambda.Function(this, 'GetProductHistoryFunction', {
@@ -59,6 +62,7 @@ export class WeeeTrackerStack extends Stack {
       code: backendCode,
       environment: lambdaEnv,
       description: 'Fetch product details and price history',
+      timeout: Duration.seconds(10),
     });
 
     table.grantReadWriteData(ingestFunction);
